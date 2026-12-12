@@ -33,7 +33,7 @@ img{-webkit-user-drag:none;user-select:none}
 .scr{position:fixed;inset:0;display:none;overflow:hidden}.scr.on{display:block}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 @keyframes bob{50%{transform:translateY(-8px)}}
-@keyframes talk{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-1.6%) rotate(-1.2deg)}70%{transform:translateY(-.6%) rotate(1deg)}}
+@keyframes talk{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-3.5%) rotate(-3deg) scale(1.01,.99)}50%{transform:translateY(0) rotate(0) scale(1.02,.98)}75%{transform:translateY(-2.5%) rotate(3deg) scale(1.01,.99)}}
 @keyframes zoom{from{transform:scale(1)}to{transform:scale(1.08)}}
 @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 @keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -73,11 +73,11 @@ img{-webkit-user-drag:none;user-select:none}
 .fx-ripple{border:3px solid #ffffffcc;border-radius:50%;aspect-ratio:2.6;animation:ripple 3.5s ease-out infinite}
 @keyframes ripple{0%{transform:scale(.1);opacity:0}15%{opacity:1}100%{transform:scale(1);opacity:0}}
 .who{position:absolute;bottom:0;height:min(64vh,52vw);transition:transform .5s,height .5s,opacity .4s;filter:drop-shadow(0 10px 10px #0005);transform-origin:bottom center}
-.who>img{height:100%;display:block;transform-origin:50% 100%;animation:idle 4.2s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
+.who>img{height:100%;display:block;transform-origin:50% 100%;animation:idle 3.6s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
 .who::before{content:'';position:absolute;left:12%;right:12%;bottom:-1.2%;height:4.5%;border-radius:50%;background:radial-gradient(closest-side,#0006,#0000);animation:shad 4.2s cubic-bezier(.45,0,.55,1) infinite}
 .who[data-who=aina]>img,.who[data-who=aina]::before{animation-delay:-1.4s}.who[data-who=cikgu]>img,.who[data-who=cikgu]::before{animation-delay:-2.6s}
 .who>svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:blink 4.6s infinite}
-@keyframes idle{0%,100%{transform:rotate(-.8deg) scale(1,1)}25%{transform:rotate(0) scale(.996,1.014)}50%{transform:rotate(.8deg) scale(1,1)}75%{transform:rotate(0) scale(.996,1.014)}}
+@keyframes idle{0%,100%{transform:rotate(-2deg) translateY(0) scale(1,1)}25%{transform:rotate(0) translateY(-1.4%) scale(.99,1.02)}50%{transform:rotate(2deg) translateY(0) scale(1,1)}75%{transform:rotate(0) translateY(-1.4%) scale(.99,1.02)}}
 @keyframes shad{25%,75%{transform:scaleX(.96);opacity:.85}}
 @keyframes blink{0%,95.5%,100%{opacity:0}96.5%,98.5%{opacity:1}}
 #start .veil{position:absolute;inset:0;background:linear-gradient(180deg,#0d1c3800 40%,#0d1c38aa 100%)}
@@ -142,8 +142,11 @@ img{-webkit-user-drag:none;user-select:none}
 #scene{background:#0d1c38}
 #bg2{opacity:0}
 #amb{transition:opacity .5s}
+#scene .world{transition:scale 1s cubic-bezier(.3,.7,.3,1),filter 1s}
+#scene.gm .world{scale:1.12;filter:saturate(.9) brightness(.9) blur(1.5px)}
+.emo{width:min(22vw,24vh);aspect-ratio:1;object-fit:contain;display:block}
 #hero{left:3%}#cikgu{right:3%}
-#cikgu.talk{animation:talk .9s cubic-bezier(.45,0,.55,1) infinite}
+#cikgu.talk{animation:talk .8s cubic-bezier(.45,0,.55,1) infinite}
 .gm .who{height:min(30vh,26vw)}
 .gm #hero{height:min(26vh,22vw)}
 .gbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:5}
@@ -488,14 +491,33 @@ const playChapter=async i=>{
   setSub('');lastKeys=[];setWho(hero,S.hero||'aiman');enter(hero,-1);enter(cik,1);
   $('#chTitle').innerHTML=`<small>Bab ${i+1}</small> ${c.t}`;
   prefetch([...c.intro]);
-  await setBg(c.bg);if(tok!==RUN)return;
+  await setBg(c.bg);if(tok!==RUN)return;sceneIn();
   if(c.intro.length&&!await narrate(c.intro,tok))return;
   if(tok!==RUN)return;
   gameMode(true);G={i,c,mis:0,round:0,lock:false,tok};
   if(!sessionT0)sessionT0=Date.now();
+  startMove();
   GAMES[c.id]();
 };
-const panel=h=>{act.innerHTML=`<div class="panel">${h}</div>`;return act.firstElementChild};
+const PIN=[[{transform:'scale(.55)',opacity:0,filter:'blur(8px)'},{transform:'scale(1.04)',opacity:1,filter:'blur(0)',offset:.7},{transform:'none'}],
+ [{transform:'translateY(-60%) rotate(-3deg)',opacity:0},{transform:'translateY(4%) rotate(1deg)',opacity:1,offset:.65},{transform:'translateY(-1.5%)',offset:.85},{transform:'none'}],
+ [{transform:'perspective(900px) rotateX(70deg) scale(.8)',opacity:0},{transform:'perspective(900px) rotateX(-8deg)',opacity:1,offset:.7},{transform:'none'}]];
+const IIN=[[{transform:'scale(0)',opacity:0},{transform:'scale(1.18)',opacity:1,offset:.6},{transform:'scale(.95)',offset:.8},{transform:'none'}],
+ [{transform:'translateY(-120px)',opacity:0},{transform:'translateY(10px)',opacity:1,offset:.6},{transform:'translateY(-4px)',offset:.8},{transform:'none'}],
+ [{transform:'rotate(-120deg) scale(0)',opacity:0},{transform:'rotate(10deg) scale(1.1)',opacity:1,offset:.7},{transform:'none'}]];
+const ITEMS='.face,.place,.egg,.cell,.mc,.peg,.fish,.box1,.tray .src,.stick span,.ncard,.plate,.kid,.kctl .btn,.hint2,.ktag,[data-q]';
+const panel=h=>{act.innerHTML=`<div class="panel">${h}</div>`;const el=act.firstElementChild;
+  if(!reduced&&el.animate){el.style.animation='none';const st=rnd(3);try{el.animate(PIN[st],{duration:700,easing:'cubic-bezier(.25,.8,.3,1)'});
+    [...el.querySelectorAll(ITEMS)].forEach((it,i)=>it.animate(IIN[(st+1)%3],{duration:520,delay:220+i*70,easing:'cubic-bezier(.3,.7,.3,1)',fill:'backwards'}))}catch(e){}}
+  return el};
+/* gaya gerakan watak bila aktiviti bermula */
+const MOVES=[
+ ()=>{hop(hero);setTimeout(()=>hop(cik),250);setTimeout(()=>hop(hero),600);setTimeout(()=>hop(cik),850)},
+ ()=>{mo(cik,[{transform:'none'},{transform:'scaleX(-1) translateY(-4%)',offset:.25},{transform:'scaleX(1) translateY(0)',offset:.5},{transform:'scaleX(-1) translateY(-4%)',offset:.75},{transform:'none'}],{duration:1100,composite:'replace'});
+      mo(hero,[{transform:'none'},{transform:'rotate(-8deg)',offset:.2},{transform:'rotate(8deg)',offset:.4},{transform:'rotate(-8deg)',offset:.6},{transform:'rotate(6deg)',offset:.8},{transform:'none'}],{duration:1100})},
+ ()=>{[hero,cik].forEach((el,k)=>mo(el,[{transform:'none'},{transform:'translateX(-6%) rotate(-4deg) scale(1.04,.96)',offset:.2},{transform:'translateX(6%) rotate(4deg) scale(.96,1.04)',offset:.45},{transform:'translateX(-6%) rotate(-4deg) scale(1.04,.96)',offset:.7},{transform:'none'}],{duration:1200,delay:k*150}))}];
+const startMove=()=>{pick(MOVES)()};
+const sceneIn=()=>{const w=$('#scene .world');mo(w,[{scale:'1.35',filter:'blur(8px) brightness(1.2)'},{scale:'1',filter:'none'}],{duration:1300,easing:'cubic-bezier(.2,.7,.2,1)',composite:'replace'})};
 const burst=el=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=['#ffd23f','#ff8a1f','#1d6fd1','#e63b3b','#5aa93a','#8b5cf6'];for(let i=0;i<16;i++){const s=document.createElement('span');s.className='conf';const a=Math.random()*6.28,d=70+Math.random()*90;s.style.cssText=`left:${cx}px;top:${cy}px;background:${pick(C)};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}};
 const praise=()=>pick(['c1','c2','c3','c4','c5']);
 const ok=(el,keys)=>{fx.ding();burst(el);hop(hero);setTimeout(()=>hop(cik),120);const k=keys||[praise()];seq(k)};
@@ -540,7 +562,8 @@ const PL=[{id:'kelas',n:'Kelas',img:'kelas',pos:'50% 60%',a:'p1',r:'Angkat tanga
 const GAMES={
 perasaan(){
   const M=[['gembira','Gembira','m1'],['biasa','Biasa','m2'],['sedih','Sedih','m3']];
-  panel(`<div class="faces">${M.map((m,i)=>`<button class="face" data-i="${i}">${face(m[0])}<span>${m[1]}</span></button>`).join('')}</div>`);
+  panel(`<div class="faces">${M.map((m,i)=>`<button class="face" data-i="${i}"><img class="emo" src="img/emo_${S.hero||'aiman'}_${m[0]}.webp" alt="${m[1]}" data-f="${m[0]}"><span>${m[1]}</span></button>`).join('')}</div>`);
+  act.querySelectorAll('.emo').forEach(im=>im.onerror=()=>{im.outerHTML=face(im.dataset.f)});
   seq(['s1b']);
   act.onclick=async e=>{const b=e.target.closest('.face');if(!b||G.lock)return;G.lock=true;const m=M[b.dataset.i];
     S.moods.unshift({d:today(),m:m[0]});S.moods=S.moods.slice(0,14);save();
