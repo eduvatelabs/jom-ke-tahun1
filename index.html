@@ -33,7 +33,7 @@ img{-webkit-user-drag:none;user-select:none}
 .scr{position:fixed;inset:0;display:none;overflow:hidden}.scr.on{display:block}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 @keyframes bob{50%{transform:translateY(-8px)}}
-@keyframes talk{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-1deg)}75%{transform:translateY(-3px) rotate(1deg)}}
+@keyframes talk{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-1.6%) rotate(-1.2deg)}70%{transform:translateY(-.6%) rotate(1deg)}}
 @keyframes zoom{from{transform:scale(1)}to{transform:scale(1.08)}}
 @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 @keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -46,23 +46,58 @@ img{-webkit-user-drag:none;user-select:none}
 <!-- ============ SKRIN MULA ============ -->
 <style>
 #start{background:#2a86d8}
-.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zoom 24s ease-in-out infinite alternate}
+.world{position:absolute;inset:0;overflow:hidden;animation:zoom 26s ease-in-out infinite alternate}
+.wbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s}
+.amb{position:absolute;pointer-events:none;overflow:hidden}
+.amb img,.amb i,.amb canvas{position:absolute;display:block}
+.fx-cloud{animation:drift linear infinite;opacity:.95}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.fx-bird{animation:fly linear infinite}
+.fx-bird img{position:static;width:100%}
+.fx-bird .b2{position:absolute;inset:0;animation:flap .32s steps(1) infinite}
+.fx-bird .b1{animation:flap .32s steps(1) infinite reverse}
+@keyframes flap{0%{opacity:1}50%{opacity:0}}
+@keyframes fly{0%{transform:translate(-15vw,0)}50%{transform:translate(55vw,-4vh)}100%{transform:translate(125vw,2vh)}}
+.fx-fall{animation:fall linear infinite;top:-8%}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(4vw,25vh) rotate(90deg)}50%{transform:translate(-1vw,50vh) rotate(200deg)}75%{transform:translate(5vw,75vh) rotate(290deg)}100%{transform:translate(2vw,105vh) rotate(380deg);opacity:0}}
+.fx-fly{animation:flutter ease-in-out infinite alternate}
+.fx-fly img{position:static;width:100%;animation:wing .25s ease-in-out infinite alternate}
+@keyframes wing{to{transform:scaleX(.25)}}
+@keyframes flutter{0%{transform:translate(0,0)}33%{transform:translate(6vw,-5vh)}66%{transform:translate(-3vw,-9vh)}100%{transform:translate(8vw,-2vh)}}
+.fx-spark{animation:twinkle ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+.fx-glow{border-radius:50%;background:radial-gradient(circle,#fff6c8cc,#fff6c800 70%);animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.25);opacity:.6}}
+.fx-steam{width:4%;aspect-ratio:1;border-radius:50%;background:#fffd;filter:blur(6px);animation:steam 3.2s ease-out infinite}
+@keyframes steam{0%{transform:translateY(0) scale(.5);opacity:0}20%{opacity:.8}100%{transform:translateY(-14vh) scale(1.8);opacity:0}}
+.fx-ripple{border:3px solid #ffffffcc;border-radius:50%;aspect-ratio:2.6;animation:ripple 3.5s ease-out infinite}
+@keyframes ripple{0%{transform:scale(.1);opacity:0}15%{opacity:1}100%{transform:scale(1);opacity:0}}
+.who{position:absolute;bottom:0;height:min(64vh,52vw);transition:transform .5s,height .5s,opacity .4s;filter:drop-shadow(0 10px 10px #0005);transform-origin:bottom center}
+.who>img{height:100%;display:block;transform-origin:50% 100%;animation:idle 4.2s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
+.who::before{content:'';position:absolute;left:12%;right:12%;bottom:-1.2%;height:4.5%;border-radius:50%;background:radial-gradient(closest-side,#0006,#0000);animation:shad 4.2s cubic-bezier(.45,0,.55,1) infinite}
+.who[data-who=aina]>img,.who[data-who=aina]::before{animation-delay:-1.4s}.who[data-who=cikgu]>img,.who[data-who=cikgu]::before{animation-delay:-2.6s}
+.who>svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:blink 4.6s infinite}
+@keyframes idle{0%,100%{transform:rotate(-.8deg) scale(1,1)}25%{transform:rotate(0) scale(.996,1.014)}50%{transform:rotate(.8deg) scale(1,1)}75%{transform:rotate(0) scale(.996,1.014)}}
+@keyframes shad{25%,75%{transform:scaleX(.96);opacity:.85}}
+@keyframes blink{0%,95.5%,100%{opacity:0}96.5%,98.5%{opacity:1}}
 #start .veil{position:absolute;inset:0;background:linear-gradient(180deg,#0d1c3800 40%,#0d1c38aa 100%)}
 .st-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
 .st-logo{width:min(44vh,62vw);filter:drop-shadow(0 10px 18px #0006);animation:pop .7s both}
 .st-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;animation:rise .6s .3s both}
-.st-kid{position:absolute;bottom:0;height:min(46vh,60vw);filter:drop-shadow(0 8px 10px #0005)}
+.st-kid{height:min(46vh,60vw)}
+
 .st-kid.l{left:2%}.st-kid.r{right:2%}
 .brandtag{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fff;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;box-shadow:0 4px 0 #0002;white-space:nowrap}
 .brandtag b{color:var(--blue)}.brandtag i{font-style:normal;color:var(--or)}
+.chgw{background:#ffffffe6;border-radius:999px;padding:8px 18px;font-weight:700;font-size:17px;min-height:44px;box-shadow:0 4px 0 #0002;animation:rise .6s .5s both}
 .parent{position:absolute;top:12px;right:12px;background:#ffffffe6;border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;min-height:44px}
 @media (max-width:640px) and (orientation:portrait){.st-kid{height:30vh}}
 </style>
 <section id="start" class="scr on">
-  <img class="bgimg" src="img/sekolah.webp" alt="">
+  <div class="world"><img class="wbg" src="img/sekolah.webp" alt=""><div class="amb" data-scene="sekolah"></div></div>
   <div class="veil"></div>
-  <img class="st-kid l" src="img/aiman.webp" alt="">
-  <img class="st-kid r" src="img/aina.webp" alt="">
+  <div class="who st-kid l" data-who="aiman"></div>
+  <div class="who st-kid r" data-who="aina"></div>
   <button class="parent" id="parentBtn">Ibu bapa / guru</button>
   <div class="st-wrap">
     <img class="st-logo" src="img/logo.webp" alt="Jom ke Tahun 1!">
@@ -70,6 +105,7 @@ img{-webkit-user-drag:none;user-select:none}
       <button class="btn" id="goBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg><span id="goTxt">Mula Cerita</span></button>
       <button class="btn ghost" id="babBtn">Pilih Bab</button>
     </div>
+    <button class="chgw" id="heroBtn" hidden>🔄 Tukar watak</button>
   </div>
   <div class="brandtag">Dibangunkan oleh <b>Eduvate</b> <i>Labs</i></div>
 </section>
@@ -95,6 +131,7 @@ img{-webkit-user-drag:none;user-select:none}
   <div class="chtop">
     <button class="round" id="chBack" aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2>Buku cerita saya</h2>
+    <button class="stars-chip" id="heroBtn2" style="min-height:40px">🔄 Tukar watak</button>
     <span class="stars-chip"><b>★</b> <span id="totStars">0</span> / 24</span>
   </div>
   <div class="chgrid" id="chgrid"></div>
@@ -103,14 +140,12 @@ img{-webkit-user-drag:none;user-select:none}
 <!-- ============ BABAK CERITA ============ -->
 <style>
 #scene{background:#0d1c38}
-#bg,#bg2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s}
-#bg{animation:zoom 22s ease-in-out infinite alternate}
 #bg2{opacity:0}
-.who{position:absolute;bottom:0;height:min(64vh,52vw);transition:transform .5s,height .5s,opacity .4s;filter:drop-shadow(0 10px 10px #0005);transform-origin:bottom center}
+#amb{transition:opacity .5s}
 #hero{left:3%}#cikgu{right:3%}
-#cikgu.talk{animation:talk .6s infinite}
+#cikgu.talk{animation:talk .9s cubic-bezier(.45,0,.55,1) infinite}
 .gm .who{height:min(30vh,26vw)}
-.gm #hero{opacity:0;transform:translateX(-40%)}
+.gm #hero{height:min(26vh,22vw)}
 .gbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:5}
 .gbar .round{background:#0d1c3888;backdrop-filter:blur(6px)}
 .chip{background:#ffffffeb;border-radius:999px;padding:6px 14px;font-family:'Baloo 2';font-weight:800;font-size:clamp(16px,2.4vw,22px);color:var(--navy);box-shadow:0 4px 0 #0002;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -132,14 +167,15 @@ img{-webkit-user-drag:none;user-select:none}
 .bban{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:70;font-family:'Baloo 2';font-weight:800;font-size:min(22vw,26vh);color:var(--or);-webkit-text-stroke:5px #fff;paint-order:stroke;animation:pop .6s}
 .choose{display:flex;gap:4vmin;justify-content:center;flex-wrap:wrap}
 .kid{background:#fff;border-radius:28px;padding:12px 20px 8px;box-shadow:0 8px 0 var(--edge);display:flex;flex-direction:column;align-items:center;font-family:'Baloo 2';font-weight:800;font-size:26px}
-.kid img{height:min(40vh,46vw)}
-@media (max-width:700px) and (orientation:portrait){.who{height:34vh}.gm #cikgu{height:18vh}#act{top:140px}}
+.kid .kidw{position:relative;height:min(40vh,46vw);bottom:auto;filter:none}
+.kid.cur{outline:5px solid var(--or)}
+@media (max-width:700px) and (orientation:portrait){.who{height:34vh}.gm #cikgu{height:18vh}.gm #hero{opacity:0}#act{top:140px}}
 @media (max-height:520px){#sub{top:62px;font-size:17px;min-height:52px;padding-left:60px}#sub::before{width:40px;height:40px}#act{top:126px;bottom:8px}}
 </style>
 <section id="scene" class="scr">
-  <img id="bg" alt=""><img id="bg2" alt="">
-  <img id="hero" class="who" alt="">
-  <img id="cikgu" class="who" src="img/cikgu.webp" alt="Cikgu Ros">
+  <div class="world"><img id="bg" class="wbg" alt=""><img id="bg2" class="wbg" alt=""><div class="amb" id="amb"></div></div>
+  <div id="hero" class="who"></div>
+  <div id="cikgu" class="who" data-who="cikgu"></div>
   <div class="gbar">
     <button class="round" id="toChap" aria-label="Senarai bab"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></button>
     <span class="chip" id="chTitle"></span>
@@ -342,6 +378,51 @@ const prefetch=keys=>keys.forEach(k=>{try{fetch('audio/'+k+'.mp3')}catch(e){}});
 /* ---------- lukisan muka ---------- */
 const face=k=>{const m={gembira:'<path d="M30 60 Q50 82 70 60" stroke="#1b2f5b" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="24" cy="58" r="6" fill="#ff9a8a" opacity=".7"/><circle cx="76" cy="58" r="6" fill="#ff9a8a" opacity=".7"/>',biasa:'<path d="M33 66 H67" stroke="#1b2f5b" stroke-width="6" stroke-linecap="round"/>',sedih:'<path d="M31 72 Q50 54 69 72" stroke="#1b2f5b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M70 50 C70 50 63 60 63 64 a7 7 0 0 0 14 0 C77 60 70 50 70 50Z" fill="#7cc7ff"/>'}[k];return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffd23f" stroke="#1b2f5b" stroke-width="4"/><circle cx="36" cy="42" r="5.5" fill="#1b2f5b"/><circle cx="64" cy="42" r="5.5" fill="#1b2f5b"/>${m}</svg>`};
 
+/* ---------- watak hidup ---------- */
+const EYES={aiman:{w:226,h:700,c:'#fac08e',e:[[70,173,99,203],[144,173,169,202]]},aina:{w:248,h:700,c:'#fac08e',e:[[80,164,108,194],[156,164,184,194]]}};
+const setWho=(el,who)=>{el.dataset.who=who;const E=EYES[who];let svg='';
+  if(E)svg=`<svg viewBox="0 0 ${E.w} ${E.h}" preserveAspectRatio="none" aria-hidden="true">${E.e.map(([l,t,r,b])=>`<ellipse cx="${(l+r)/2}" cy="${(t+b)/2-1}" rx="${(r-l)/2+4}" ry="${(b-t)/2+4}" fill="${E.c}"/><path d="M${l} ${(t+b)/2+2} Q${(l+r)/2} ${b+3} ${r} ${(t+b)/2+2}" stroke="#1b2f5b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')}</svg>`;
+  el.innerHTML=`<img src="img/${who}.webp" alt="">${svg}`;
+  const s=el.querySelector('svg');if(s)s.style.animationDelay=(-Math.random()*4)+'s'};
+document.querySelectorAll('.who[data-who]').forEach(el=>setWho(el,el.dataset.who));
+const mo=(el,kf,o)=>{try{if(el&&el.animate&&!reduced&&getComputedStyle(el).opacity!=='0')return el.animate(kf,Object.assign({duration:700,easing:'cubic-bezier(.3,.7,.3,1)',composite:'add'},o))}catch(e){}};
+const hop=el=>mo(el,[{transform:'none'},{transform:'scale(1.06,.9)',offset:.14},{transform:'translateY(-14%) scale(.94,1.07) rotate(-2deg)',offset:.42},{transform:'translateY(0) scale(1.07,.92)',offset:.66},{transform:'scale(.98,1.03)',offset:.82},{transform:'none'}],{duration:780,easing:'linear'});
+const hmm=el=>mo(el,[{transform:'none'},{transform:'rotate(-5deg) translateX(-2%)',offset:.3},{transform:'rotate(3deg)',offset:.6},{transform:'none'}],{duration:650});
+const enter=(el,from)=>mo(el,[{transform:`translateX(${from*130}%) rotate(${from*6}deg)`,opacity:0},{transform:`translateX(${from*60}%) translateY(-5%)`,opacity:1,offset:.3},{transform:`translateX(${from*25}%) translateY(0)`,offset:.55},{transform:`translateX(${from*-4}%) translateY(-3%)`,offset:.78},{transform:'none'}],{duration:1100,easing:'cubic-bezier(.25,.8,.3,1)',composite:'replace'});
+
+/* ---------- suasana bergerak ---------- */
+const R=(a,b)=>a+Math.random()*(b-a);
+const fxImg=(n,st,cls)=>`<img class="${cls||''}" src="img/fx_${n}.webp" alt="" onerror="this.remove()" style="${st}">`;
+const clouds=k=>Array.from({length:k},(_,i)=>`<img class="fx-cloud" src="img/fx_awan${1+i%3}.webp" alt="" onerror="this.remove()" style="left:0;top:${R(1,20)}%;width:${R(12,22)}%;animation-duration:${R(70,110)}s;animation-delay:${-R(0,100)}s">`).join('');
+const birds=k=>Array.from({length:k},()=>`<span class="fx-bird" style="position:absolute;left:0;top:${R(8,26)}%;width:${R(3,4.5)}%;animation-duration:${R(16,24)}s;animation-delay:${-R(0,20)}s"><img class="b1" src="img/fx_burung1.webp" alt="" onerror="this.remove()"><img class="b2" src="img/fx_burung2.webp" alt="" onerror="this.remove()"></span>`).join('');
+const falls=(k,n,x0,x1)=>Array.from({length:k},()=>fxImg(n,`left:${R(x0,x1)}%;width:${R(1.6,2.6)}%;animation-duration:${R(9,15)}s;animation-delay:${-R(0,14)}s`,'fx-fall')).join('');
+const flies=(k,x0,x1,y0,y1)=>Array.from({length:k},()=>`<span class="fx-fly" style="position:absolute;left:${R(x0,x1)}%;top:${R(y0,y1)}%;width:${R(2.6,3.6)}%;animation-duration:${R(5,8)}s;animation-delay:${-R(0,6)}s"><img src="img/fx_rama1.webp" alt="" onerror="this.remove()"></span>`).join('');
+const sparks=(k,x0,x1,y0,y1)=>Array.from({length:k},()=>fxImg('kilau',`left:${R(x0,x1)}%;top:${R(y0,y1)}%;width:${R(1.5,2.6)}%;animation-duration:${R(2.4,4)}s;animation-delay:${-R(0,4)}s`,'fx-spark')).join('');
+const steams=(k,x0,x1,y)=>Array.from({length:k},()=>`<i class="fx-steam" style="left:${R(x0,x1)}%;top:${y}%;animation-delay:${-R(0,3)}s"></i>`).join('');
+const ripples=(k,x0,x1,y0,y1)=>Array.from({length:k},()=>`<i class="fx-ripple" style="left:${R(x0,x1)}%;top:${R(y0,y1)}%;width:${R(6,10)}%;animation-delay:${-R(0,3.5)}s"></i>`).join('');
+const AMB={
+ sekolah:()=>clouds(4)+birds(2)+falls(5,'kemboja',0,18)+'<canvas class="flag"></canvas>',
+ padang:()=>clouds(4)+birds(3)+flies(2,5,40,60,80)+falls(4,'daun',0,30),
+ rumah:()=>'<i class="fx-glow" style="left:3%;top:18%;width:20%;aspect-ratio:1"></i>'+sparks(6,2,30,15,60),
+ kelas:()=>sparks(5,45,70,8,40)+flies(1,80,95,25,40),
+ kantin:()=>steams(6,3,18,38)+falls(3,'daun',40,70),
+ perpus:()=>sparks(7,62,85,2,22),
+ kolam:()=>ripples(5,12,70,68,92)+flies(2,70,90,35,55)+falls(4,'kelopak',0,20)};
+const FLAG={x:372,y:28,w:145,h:140};
+let flagImg=null;
+const runFlag=cv=>{if(!cv)return;const go=()=>{const ctx=cv.getContext('2d');const sx=cv.width/FLAG.w;
+  const step=t=>{if(!cv.isConnected)return;ctx.clearRect(0,0,cv.width,cv.height);
+    for(let x=0;x<FLAG.w;x+=2){const k=x/FLAG.w;const dy=Math.sin(x*0.09-t*0.006)*4*k;ctx.drawImage(flagImg,FLAG.x+x,FLAG.y,2,FLAG.h,x*sx,dy*sx,2*sx+0.6,FLAG.h*sx)}
+    requestAnimationFrame(step)};requestAnimationFrame(step)};
+  if(!flagImg){flagImg=new Image();flagImg.onload=go;flagImg.src='img/sekolah.webp'}else go()};
+const layAmb=el=>{const p=el.parentElement;const W=p.clientWidth,H=p.clientHeight;const s=Math.max(W/1280,H/720);const w=1280*s,h=720*s;
+  Object.assign(el.style,{left:(W-w)/2+'px',top:(H-h)/2+'px',width:w+'px',height:h+'px'});
+  const cv=el.querySelector('canvas.flag');if(cv){Object.assign(cv.style,{left:FLAG.x/12.8+'%',top:FLAG.y/7.2+'%',width:FLAG.w/12.8+'%',height:FLAG.h/7.2+'%'});cv.width=Math.round(FLAG.w*s*Math.min(2,devicePixelRatio||1));cv.height=Math.round(FLAG.h*s*Math.min(2,devicePixelRatio||1))}};
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const setAmb=(el,scene)=>{el.dataset.scene=scene;el.innerHTML=(!reduced&&AMB[scene])?AMB[scene]():'';layAmb(el);runFlag(el.querySelector('canvas.flag'))};
+document.querySelectorAll('.amb[data-scene]').forEach(el=>setAmb(el,el.dataset.scene));
+const ambRO=new ResizeObserver(()=>document.querySelectorAll('.amb').forEach(layAmb));document.querySelectorAll('.world').forEach(w=>ambRO.observe(w));
+
 /* ---------- bab ---------- */
 const CH=[
 {id:'perasaan',t:'Pagi Pertama',bg:'rumah',intro:['s1a'],skill:'Emosi positif'},
@@ -358,7 +439,7 @@ const nextIdx=()=>{const i=CH.findIndex(c=>!starsOf(c.id));return i};
 
 /* ---------- skrin ---------- */
 const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id!=='scene')stopAudio()};
-const refreshStart=()=>{$('#goTxt').textContent=S.hero&&totalStars()?'Sambung Cerita':'Mula Cerita'};
+const refreshStart=()=>{$('#goTxt').textContent=S.hero&&totalStars()?'Sambung Cerita':'Mula Cerita';$('#heroBtn').hidden=!S.hero};
 refreshStart();
 const renderChap=()=>{
   const nx=nextIdx();
@@ -368,13 +449,15 @@ const renderChap=()=>{
 $('#chgrid').onclick=e=>{const b=e.target.closest('.chc');if(!b)return;if(!S.hero){intro();return}playChapter(+b.dataset.i)};
 $('#babBtn').onclick=()=>{renderChap();show('chap')};
 $('#chBack').onclick=()=>{refreshStart();show('start')};
+$('#heroBtn').onclick=()=>{initA();changeHero()};$('#heroBtn2').onclick=()=>{initA();changeHero()};
 $('#toChap').onclick=()=>{RUN++;closeOv();renderChap();show('chap')};
 $('#goBtn').onclick=()=>{initA();if(!S.hero){intro();return}const n=nextIdx();n<0?ending():playChapter(n)};
 
 /* ---------- pentas ---------- */
 const scene=$('#scene'),act=$('#act'),bg=$('#bg'),bg2=$('#bg2'),hero=$('#hero');
 let RUN=0,G=null;
-const setBg=async name=>{const src='img/'+name+'.webp';if(bg.getAttribute('src')===src)return;bg2.src=src;bg2.style.opacity=1;await wait(700);bg.src=src;bg2.style.opacity=0};
+const amb=$('#amb');
+const setBg=async name=>{const src='img/'+name+'.webp';if(bg.getAttribute('src')===src){if(amb.dataset.scene!==name)setAmb(amb,name);return}amb.style.opacity=0;bg2.src=src;bg2.style.opacity=1;await wait(700);bg.src=src;bg2.style.opacity=0;setAmb(amb,name);amb.style.opacity=1};
 const dots=(i,n)=>{$('#dots').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k<i?'f':''}"></i>`).join('')};
 const gameMode=on=>scene.classList.toggle('gm',on);
 const narrate=async(keys,tok)=>{const sk=$('#skip');sk.hidden=false;let skipped=false;sk.onclick=()=>{skipped=true;stopAudio()};
@@ -382,16 +465,27 @@ const narrate=async(keys,tok)=>{const sk=$('#skip');sk.hidden=false;let skipped=
   sk.hidden=true;return tok===RUN};
 const intro=async()=>{
   const tok=++RUN;show('scene');act.innerHTML='';act.onpointerdown=null;gameMode(false);dots(0,0);$('#chTitle').innerHTML='Selamat datang';
-  bg.src='img/sekolah.webp';hero.src='';hero.style.opacity=0;
+  bg.src='img/sekolah.webp';setAmb(amb,'sekolah');hero.innerHTML='';
   if(!await narrate(['i01','i02'],tok))return;
   gameMode(true);
-  act.innerHTML=`<div class="panel"><div class="choose"><button class="kid" data-h="aiman"><img src="img/aiman.webp" alt="">Aiman</button><button class="kid" data-h="aina"><img src="img/aina.webp" alt="">Aina</button></div></div>`;
+  choosePanel(()=>playChapter(0));
+};
+const choosePanel=then=>{
+  act.innerHTML=`<div class="panel"><div class="choose">${['aiman','aina'].map(h=>`<button class="kid${S.hero===h?' cur':''}" data-h="${h}"><div class="who kidw" data-who="${h}"></div>${h==='aiman'?'Aiman':'Aina'}</button>`).join('')}</div></div>`;
+  act.querySelectorAll('.kidw').forEach(el=>setWho(el,el.dataset.who));
   seq(['i03']);
-  act.onclick=e=>{const b=e.target.closest('.kid');if(!b)return;S.hero=b.dataset.h;save();fx.ding();burst(b);act.onclick=null;setTimeout(()=>playChapter(0),700)};
+  act.onclick=e=>{const b=e.target.closest('.kid');if(!b)return;S.hero=b.dataset.h;save();fx.ding();burst(b);hop(b.querySelector('.kidw'));act.onclick=null;setTimeout(then,900)};
+};
+const changeHeroThen0=async()=>{const tok=++RUN;show('scene');act.innerHTML='';act.onclick=null;act.onpointerdown=null;dots(0,0);$('#chTitle').innerHTML='Pilih watak';hero.innerHTML='';await setBg('sekolah');if(tok!==RUN)return;gameMode(true);choosePanel(()=>playChapter(0))};
+const changeHero=async()=>{
+  const tok=++RUN;closeOv();show('scene');act.innerHTML='';act.onclick=null;act.onpointerdown=null;dots(0,0);
+  $('#chTitle').innerHTML='Tukar watak';hero.innerHTML='';
+  await setBg('sekolah');if(tok!==RUN)return;
+  gameMode(true);choosePanel(()=>{refreshStart();renderChap();show('chap')});
 };
 const playChapter=async i=>{
   const c=CH[i];const tok=++RUN;closeOv();show('scene');act.innerHTML='';act.onclick=null;act.onpointerdown=null;dots(0,0);gameMode(false);
-  hero.src='img/'+(S.hero||'aiman')+'.webp';hero.style.opacity='';
+  setSub('');lastKeys=[];setWho(hero,S.hero||'aiman');enter(hero,-1);enter(cik,1);
   $('#chTitle').innerHTML=`<small>Bab ${i+1}</small> ${c.t}`;
   prefetch([...c.intro]);
   await setBg(c.bg);if(tok!==RUN)return;
@@ -404,8 +498,8 @@ const playChapter=async i=>{
 const panel=h=>{act.innerHTML=`<div class="panel">${h}</div>`;return act.firstElementChild};
 const burst=el=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=['#ffd23f','#ff8a1f','#1d6fd1','#e63b3b','#5aa93a','#8b5cf6'];for(let i=0;i<16;i++){const s=document.createElement('span');s.className='conf';const a=Math.random()*6.28,d=70+Math.random()*90;s.style.cssText=`left:${cx}px;top:${cy}px;background:${pick(C)};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}};
 const praise=()=>pick(['c1','c2','c3','c4','c5']);
-const ok=(el,keys)=>{fx.ding();burst(el);const k=keys||[praise()];seq(k)};
-const no=(el,keys)=>{fx.boing();el.classList.remove('shake');void el.getBoundingClientRect();el.classList.add('shake');G.mis++;seq(keys||[pick(['x1','x2'])])};
+const ok=(el,keys)=>{fx.ding();burst(el);hop(hero);setTimeout(()=>hop(cik),120);const k=keys||[praise()];seq(k)};
+const no=(el,keys)=>{fx.boing();hmm(hero);el.classList.remove('shake');void el.getBoundingClientRect();el.classList.add('shake');G.mis++;seq(keys||[pick(['x1','x2'])])};
 const banner=t=>{const b=document.createElement('div');b.className='bban';b.textContent=t;document.body.appendChild(b);setTimeout(()=>b.remove(),1500)};
 const alive=()=>G&&G.tok===RUN;
 const dragIn=(sel,onDrop)=>{act.onpointerdown=e=>{const src=e.target.closest(sel);if(!src||!G||G.lock)return;e.preventDefault();initA();
@@ -438,6 +532,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)ret
   else if(a==='next'){closeOv();G.i<CH.length-1?playChapter(G.i+1):ending()}
   else if(a==='close'){closeOv();if(onClose){const f=onClose;onClose=null;f()}}
   else if(a==='home'){closeOv();refreshStart();show('start')}
+  else if(a==='hero'){closeOv();(async()=>{await changeHeroThen0()})()}
   else if(a==='rest'){closeOv();sessionT0=Date.now();restOn=false}});
 
 /* ---------- aktiviti ---------- */
@@ -546,14 +641,14 @@ susun(){
 /* ---------- penutup & sijil ---------- */
 const ending=async()=>{
   const tok=++RUN;closeOv();show('scene');act.innerHTML='';dots(0,0);gameMode(false);
-  hero.src='img/'+(S.hero||'aiman')+'.webp';hero.style.opacity='';$('#chTitle').innerHTML='Tamat';
+  setWho(hero,S.hero||'aiman');$('#chTitle').innerHTML='Tamat';
   await setBg('sekolah');if(tok!==RUN)return;
   if(!await narrate(['e1'],tok))return;
   showCert();
 };
 const showCert=()=>{
   const nm=S.name?esc(S.name):(S.hero==='aina'?'Aina':'Aiman');
-  modal(`<div class="cert"><div class="cimg"><img src="img/${S.hero||'aiman'}.webp" alt=""><img src="img/cikgu.webp" alt=""></div><p class="small">Sijil ini diberikan kepada</p><div class="cn">${nm}</div><p>kerana berjaya melalui<br><b>Hari Pertama di Sekolah</b></p><p class="small" style="margin-top:6px">${today()} · ${totalStars()} / 24 bintang</p><p class="eb" style="margin-top:8px">Eduvate <i>Labs</i></p></div><div class="row"><button class="btn ghost" data-act="home">Laman utama</button></div>`);
+  modal(`<div class="cert"><div class="cimg"><img src="img/${S.hero||'aiman'}.webp" alt=""><img src="img/cikgu.webp" alt=""></div><p class="small">Sijil ini diberikan kepada</p><div class="cn">${nm}</div><p>kerana berjaya melalui<br><b>Hari Pertama di Sekolah</b></p><p class="small" style="margin-top:6px">${today()} · ${totalStars()} / 24 bintang</p><p class="eb" style="margin-top:8px">Eduvate <i>Labs</i></p></div><div class="row"><button class="btn" data-act="hero">🔄 Main semula dengan watak lain</button><button class="btn ghost" data-act="home">Laman utama</button></div>`);
   fx.win();burst($('#ovBox'));
 };
 
