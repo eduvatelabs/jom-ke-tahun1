@@ -50,7 +50,7 @@ img{-webkit-user-drag:none;user-select:none}
 .wbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s}
 .amb{position:absolute;pointer-events:none;overflow:hidden}
 .amb img,.amb i,.amb canvas{position:absolute;display:block}
-.fx-cloud{animation:drift linear infinite;opacity:.95}
+.fx-cloud{animation:drift linear infinite;opacity:.9}
 @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
 .fx-bird{animation:fly linear infinite}
 .fx-bird img{position:static;width:100%}
@@ -76,6 +76,11 @@ img{-webkit-user-drag:none;user-select:none}
 .who>img{height:100%;display:block;transform-origin:50% 100%;animation:idle 3.6s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
 .who::before{content:'';position:absolute;left:12%;right:12%;bottom:-1.2%;height:4.5%;border-radius:50%;background:radial-gradient(closest-side,#0006,#0000);animation:shad 4.2s cubic-bezier(.45,0,.55,1) infinite}
 .who[data-who=aina]>img,.who[data-who=aina]::before{animation-delay:-1.4s}.who[data-who=cikgu]>img,.who[data-who=cikgu]::before{animation-delay:-2.6s}
+.who>.pz{position:relative;height:100%;transform-origin:50% 100%;animation:idle 3.6s cubic-bezier(.45,0,.55,1) infinite}
+.who[data-who=aina]>.pz{animation-delay:-1.4s}.who[data-who=cikgu]>.pz{animation-delay:-2.6s}
+.pz img{height:100%;display:block;transition:opacity .16s}
+.pz img+img{position:absolute;left:0;top:0}
+.pz img:not(.on){opacity:0}
 .who>svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:blink 4.6s infinite}
 @keyframes idle{0%,100%{transform:rotate(-2deg) translateY(0) scale(1,1)}25%{transform:rotate(0) translateY(-1.4%) scale(.99,1.02)}50%{transform:rotate(2deg) translateY(0) scale(1,1)}75%{transform:rotate(0) translateY(-1.4%) scale(.99,1.02)}}
 @keyframes shad{25%,75%{transform:scaleX(.96);opacity:.85}}
@@ -363,9 +368,9 @@ let curRes=null;
 const cik=$('#cikgu');
 const play=k=>new Promise(res=>{
   if(curRes){const r=curRes;curRes=null;r()}
-  let done=false;const fin=()=>{if(done)return;done=true;cik.classList.remove('talk');if(curRes===fin)curRes=null;res()};
+  let done=false;const fin=()=>{if(done)return;done=true;cik.classList.remove('talk');talkPose(false);if(curRes===fin)curRes=null;res()};
   curRes=fin;
-  try{au.pause();au.src='audio/'+k+'.mp3';au.currentTime=0;au.onended=fin;au.onerror=fin;cik.classList.add('talk');const p=au.play();if(p&&p.catch)p.catch(fin)}catch(e){fin()}
+  try{au.pause();au.src='audio/'+k+'.mp3';au.currentTime=0;au.onended=fin;au.onerror=fin;cik.classList.add('talk');talkPose(true);const p=au.play();if(p&&p.catch)p.catch(fin)}catch(e){fin()}
   setTimeout(fin,12000);
 });
 const stopAudio=()=>{try{au.pause()}catch(e){}if(curRes){const r=curRes;curRes=null;r()}};
@@ -383,12 +388,21 @@ const face=k=>{const m={gembira:'<path d="M30 60 Q50 82 70 60" stroke="#1b2f5b" 
 
 /* ---------- watak hidup ---------- */
 const EYES={aiman:{w:226,h:700,c:'#fac08e',e:[[70,173,99,203],[144,173,169,202]]},aina:{w:248,h:700,c:'#fac08e',e:[[80,164,108,194],[156,164,184,194]]}};
-const setWho=(el,who)=>{el.dataset.who=who;const E=EYES[who];let svg='';
-  if(E)svg=`<svg viewBox="0 0 ${E.w} ${E.h}" preserveAspectRatio="none" aria-hidden="true">${E.e.map(([l,t,r,b])=>`<ellipse cx="${(l+r)/2}" cy="${(t+b)/2-1}" rx="${(r-l)/2+4}" ry="${(b-t)/2+4}" fill="${E.c}"/><path d="M${l} ${(t+b)/2+2} Q${(l+r)/2} ${b+3} ${r} ${(t+b)/2+2}" stroke="#1b2f5b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')}</svg>`;
-  el.innerHTML=`<img src="img/${who}.webp" alt="">${svg}`;
-  const s=el.querySelector('svg');if(s)s.style.animationDelay=(-Math.random()*4)+'s'};
+const POSE_N=6;
+const setWho=(el,who)=>{el.dataset.who=who;clearTimeout(el._pt);
+  el.innerHTML=`<div class="pz">${Array.from({length:POSE_N},(_,i)=>`<img src="img/pose_${who}_${i}.webp" alt=""${i?'':' class="on"'}>`).join('')}</div>`;
+  const first=el.querySelector('.pz img');first.onerror=()=>{el.innerHTML=`<img src="img/${who}.webp" alt="">`;el._nopose=true}};
+const setPose=(el,i)=>{if(!el||el._nopose)return;const ims=el.querySelectorAll('.pz img');if(!ims.length)return;ims.forEach((im,k)=>im.classList.toggle('on',k===i))};
+const poseSeq=(el,frames,ms,end=0)=>{if(!el)return;clearTimeout(el._pt);let k=0;const step=()=>{if(k<frames.length){setPose(el,frames[k++]);el._pt=setTimeout(step,ms)}else setPose(el,end)};step()};
+/* kanak-kanak: 0 biasa, 1 lambai A, 2 lambai B, 3 sorak, 4 fikir, 5 tepuk | cikgu: 0 biasa, 1 terang, 2 tunjuk, 3 alu-aluan, 4 tepuk, 5 bagus */
+const wave=el=>poseSeq(el,[1,2,1,2,1,2,1],200);
+const cheer=el=>poseSeq(el,el&&el.dataset.who==='cikgu'?[4,0,4,0,5,5,5]:[3,3,5,3,5,3],170);
+const think=el=>poseSeq(el,[4,4,4,4,4,4],200);
+let talkT=0;const talkPose=on=>{clearInterval(talkT);if(!on){if(!cik._pt||true)setPose(cik,0);return}
+  let last=0;const go=()=>{let n;do{n=pick([1,2,3,1,2,0])}while(n===last);last=n;setPose(cik,n)};go();talkT=setInterval(go,750)};
 document.querySelectorAll('.who[data-who]').forEach(el=>setWho(el,el.dataset.who));
 const mo=(el,kf,o)=>{try{if(el&&el.animate&&!reduced&&getComputedStyle(el).opacity!=='0')return el.animate(kf,Object.assign({duration:700,easing:'cubic-bezier(.3,.7,.3,1)',composite:'add'},o))}catch(e){}};
+setInterval(()=>{if(!$('#start').classList.contains('on'))return;const k=pick([...document.querySelectorAll('.st-kid')]);wave(k)},3500);
 const hop=el=>mo(el,[{transform:'none'},{transform:'scale(1.06,.9)',offset:.14},{transform:'translateY(-14%) scale(.94,1.07) rotate(-2deg)',offset:.42},{transform:'translateY(0) scale(1.07,.92)',offset:.66},{transform:'scale(.98,1.03)',offset:.82},{transform:'none'}],{duration:780,easing:'linear'});
 const hmm=el=>mo(el,[{transform:'none'},{transform:'rotate(-5deg) translateX(-2%)',offset:.3},{transform:'rotate(3deg)',offset:.6},{transform:'none'}],{duration:650});
 const enter=(el,from)=>mo(el,[{transform:`translateX(${from*130}%) rotate(${from*6}deg)`,opacity:0},{transform:`translateX(${from*60}%) translateY(-5%)`,opacity:1,offset:.3},{transform:`translateX(${from*25}%) translateY(0)`,offset:.55},{transform:`translateX(${from*-4}%) translateY(-3%)`,offset:.78},{transform:'none'}],{duration:1100,easing:'cubic-bezier(.25,.8,.3,1)',composite:'replace'});
@@ -396,7 +410,7 @@ const enter=(el,from)=>mo(el,[{transform:`translateX(${from*130}%) rotate(${from
 /* ---------- suasana bergerak ---------- */
 const R=(a,b)=>a+Math.random()*(b-a);
 const fxImg=(n,st,cls)=>`<img class="${cls||''}" src="img/fx_${n}.webp" alt="" onerror="this.remove()" style="${st}">`;
-const clouds=k=>Array.from({length:k},(_,i)=>`<img class="fx-cloud" src="img/fx_awan${1+i%3}.webp" alt="" onerror="this.remove()" style="left:0;top:${R(1,20)}%;width:${R(12,22)}%;animation-duration:${R(70,110)}s;animation-delay:${-R(0,100)}s">`).join('');
+const clouds=k=>Array.from({length:k},(_,i)=>`<img class="fx-cloud" src="img/fx_awan${1+i%3}.webp" alt="" onerror="this.remove()" style="left:0;top:${R(1,12)}%;width:${R(6,11)}%;animation-duration:${R(70,110)}s;animation-delay:${-R(0,100)}s">`).join('');
 const birds=k=>Array.from({length:k},()=>`<span class="fx-bird" style="position:absolute;left:0;top:${R(8,26)}%;width:${R(3,4.5)}%;animation-duration:${R(16,24)}s;animation-delay:${-R(0,20)}s"><img class="b1" src="img/fx_burung1.webp" alt="" onerror="this.remove()"><img class="b2" src="img/fx_burung2.webp" alt="" onerror="this.remove()"></span>`).join('');
 const falls=(k,n,x0,x1)=>Array.from({length:k},()=>fxImg(n,`left:${R(x0,x1)}%;width:${R(1.6,2.6)}%;animation-duration:${R(9,15)}s;animation-delay:${-R(0,14)}s`,'fx-fall')).join('');
 const flies=(k,x0,x1,y0,y1)=>Array.from({length:k},()=>`<span class="fx-fly" style="position:absolute;left:${R(x0,x1)}%;top:${R(y0,y1)}%;width:${R(2.6,3.6)}%;animation-duration:${R(5,8)}s;animation-delay:${-R(0,6)}s"><img src="img/fx_rama1.webp" alt="" onerror="this.remove()"></span>`).join('');
@@ -477,7 +491,7 @@ const choosePanel=then=>{
   act.innerHTML=`<div class="panel"><div class="choose">${['aiman','aina'].map(h=>`<button class="kid${S.hero===h?' cur':''}" data-h="${h}"><div class="who kidw" data-who="${h}"></div>${h==='aiman'?'Aiman':'Aina'}</button>`).join('')}</div></div>`;
   act.querySelectorAll('.kidw').forEach(el=>setWho(el,el.dataset.who));
   seq(['i03']);
-  act.onclick=e=>{const b=e.target.closest('.kid');if(!b)return;S.hero=b.dataset.h;save();fx.ding();burst(b);hop(b.querySelector('.kidw'));act.onclick=null;setTimeout(then,900)};
+  act.onclick=e=>{const b=e.target.closest('.kid');if(!b)return;S.hero=b.dataset.h;save();fx.ding();burst(b);hop(b.querySelector('.kidw'));cheer(b.querySelector('.kidw'));act.onclick=null;setTimeout(then,900)};
 };
 const changeHeroThen0=async()=>{const tok=++RUN;show('scene');act.innerHTML='';act.onclick=null;act.onpointerdown=null;dots(0,0);$('#chTitle').innerHTML='Pilih watak';hero.innerHTML='';await setBg('sekolah');if(tok!==RUN)return;gameMode(true);choosePanel(()=>playChapter(0))};
 const changeHero=async()=>{
@@ -488,7 +502,7 @@ const changeHero=async()=>{
 };
 const playChapter=async i=>{
   const c=CH[i];const tok=++RUN;closeOv();show('scene');act.innerHTML='';act.onclick=null;act.onpointerdown=null;dots(0,0);gameMode(false);
-  setSub('');lastKeys=[];setWho(hero,S.hero||'aiman');enter(hero,-1);enter(cik,1);
+  setSub('');lastKeys=[];setWho(hero,S.hero||'aiman');enter(hero,-1);enter(cik,1);setTimeout(()=>wave(hero),700);poseSeq(cik,[3,3,3,3,3],200);
   $('#chTitle').innerHTML=`<small>Bab ${i+1}</small> ${c.t}`;
   prefetch([...c.intro]);
   await setBg(c.bg);if(tok!==RUN)return;sceneIn();
@@ -516,12 +530,12 @@ const MOVES=[
  ()=>{mo(cik,[{transform:'none'},{transform:'scaleX(-1) translateY(-4%)',offset:.25},{transform:'scaleX(1) translateY(0)',offset:.5},{transform:'scaleX(-1) translateY(-4%)',offset:.75},{transform:'none'}],{duration:1100,composite:'replace'});
       mo(hero,[{transform:'none'},{transform:'rotate(-8deg)',offset:.2},{transform:'rotate(8deg)',offset:.4},{transform:'rotate(-8deg)',offset:.6},{transform:'rotate(6deg)',offset:.8},{transform:'none'}],{duration:1100})},
  ()=>{[hero,cik].forEach((el,k)=>mo(el,[{transform:'none'},{transform:'translateX(-6%) rotate(-4deg) scale(1.04,.96)',offset:.2},{transform:'translateX(6%) rotate(4deg) scale(.96,1.04)',offset:.45},{transform:'translateX(-6%) rotate(-4deg) scale(1.04,.96)',offset:.7},{transform:'none'}],{duration:1200,delay:k*150}))}];
-const startMove=()=>{pick(MOVES)()};
+const startMove=()=>{pick(MOVES)();pick([()=>{wave(hero);poseSeq(cik,[3,3,3,3],220)},()=>{cheer(hero);cheer(cik)},()=>{poseSeq(cik,[2,2,2,1,1,1],220);wave(hero)}])()};
 const sceneIn=()=>{const w=$('#scene .world');mo(w,[{scale:'1.35',filter:'blur(8px) brightness(1.2)'},{scale:'1',filter:'none'}],{duration:1300,easing:'cubic-bezier(.2,.7,.2,1)',composite:'replace'})};
 const burst=el=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=['#ffd23f','#ff8a1f','#1d6fd1','#e63b3b','#5aa93a','#8b5cf6'];for(let i=0;i<16;i++){const s=document.createElement('span');s.className='conf';const a=Math.random()*6.28,d=70+Math.random()*90;s.style.cssText=`left:${cx}px;top:${cy}px;background:${pick(C)};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}};
 const praise=()=>pick(['c1','c2','c3','c4','c5']);
-const ok=(el,keys)=>{fx.ding();burst(el);hop(hero);setTimeout(()=>hop(cik),120);const k=keys||[praise()];seq(k)};
-const no=(el,keys)=>{fx.boing();hmm(hero);el.classList.remove('shake');void el.getBoundingClientRect();el.classList.add('shake');G.mis++;seq(keys||[pick(['x1','x2'])])};
+const ok=(el,keys)=>{fx.ding();burst(el);hop(hero);cheer(hero);setTimeout(()=>{hop(cik);cheer(cik)},120);const k=keys||[praise()];seq(k)};
+const no=(el,keys)=>{fx.boing();hmm(hero);think(hero);el.classList.remove('shake');void el.getBoundingClientRect();el.classList.add('shake');G.mis++;seq(keys||[pick(['x1','x2'])])};
 const banner=t=>{const b=document.createElement('div');b.className='bban';b.textContent=t;document.body.appendChild(b);setTimeout(()=>b.remove(),1500)};
 const alive=()=>G&&G.tok===RUN;
 const dragIn=(sel,onDrop)=>{act.onpointerdown=e=>{const src=e.target.closest(sel);if(!src||!G||G.lock)return;e.preventDefault();initA();
