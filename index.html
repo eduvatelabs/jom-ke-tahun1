@@ -685,7 +685,7 @@ const ending=async()=>{
 };
 const showCert=()=>{
   const nm=S.name?esc(S.name):(S.hero==='aina'?'Aina':'Aiman');
-  modal(`<div class="cert"><div class="cimg"><img src="img/${S.hero||'aiman'}.webp" alt=""><img src="img/cikgu.webp" alt=""></div><p class="small">Sijil ini diberikan kepada</p><div class="cn">${nm}</div><p>kerana berjaya melalui<br><b>Hari Pertama di Sekolah</b></p><p class="small" style="margin-top:6px">${today()} · ${totalStars()} / 24 bintang</p><p class="eb" style="margin-top:8px">Eduvate <i>Labs</i></p></div><div class="row"><button class="btn" data-act="hero">🔄 Main semula dengan watak lain</button><button class="btn ghost" data-act="home">Laman utama</button></div>`);
+  modal(`<div class="cert"><div class="cimg"><img src="img/pose_${S.hero||'aiman'}_3.webp" alt=""><img src="img/pose_cikgu_5.webp" alt=""></div><p class="small">Sijil ini diberikan kepada</p><div class="cn">${nm}</div><p>kerana berjaya melalui<br><b>Hari Pertama di Sekolah</b></p><p class="small" style="margin-top:6px">${today()} · ${totalStars()} / 24 bintang</p><p class="eb" style="margin-top:8px">Eduvate <i>Labs</i></p></div><div class="row"><button class="btn" data-act="hero">🔄 Main semula dengan watak lain</button><button class="btn ghost" data-act="home">Laman utama</button></div>`);
   fx.win();burst($('#ovBox'));
 };
 
